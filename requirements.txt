@@ -1,0 +1,27 @@
+
+# Core Data Science Libraries
+numpy==2.3.2
+pandas==2.3.1
+scipy==1.16.1
+
+# Machine Learning
+scikit-learn==1.7.1
+xgboost==3.0.4
+catboost==1.2.8
+
+# Model Serialization
+dill==0.4.0
+joblib==1.5.1
+
+# Web Framework
+Flask==3.1.2
+
+# Visualization (for EDA)
+matplotlib==3.10.5
+seaborn==0.13.2
+
+# Utilities
+python-dotenv==1.1.1
+
+# Development
+ipykernel==6.30.1

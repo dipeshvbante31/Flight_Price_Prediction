@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flight Price Predictor</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --paper: #f6f4ef;
+            --paper-raised: #fffefb;
+            --ink: #1e2124;
+            --slate: #63697a;
+            --teal: #1f5c56;
+            --teal-dark: #16423e;
+            --dash: #c9c2b4;
+            --wash: #edeae2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--paper);
+            background-image:
+                radial-gradient(circle at 1px 1px, rgba(30, 33, 36, 0.05) 1px, transparent 0);
+            background-size: 22px 22px;
+            padding: 32px;
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+        }
+
+        .ticket {
+            position: relative;
+            width: 720px;
+            max-width: 100%;
+            background: var(--paper-raised);
+            border-radius: 20px;
+            box-shadow: 0 24px 60px rgba(30, 33, 36, 0.08), 0 2px 0 rgba(30, 33, 36, 0.03);
+            display: grid;
+            grid-template-columns: 1fr 168px;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(14px);
+            animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes rise {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* perforation notches */
+        .ticket::before,
+        .ticket::after {
+            content: "";
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background: var(--paper);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            box-shadow: inset 0 0 0 1px rgba(30, 33, 36, 0.06);
+        }
+
+        .ticket::before { left: calc(100% - 168px - 14px); }
+        .ticket::after { left: calc(100% - 168px + 140px); }
+
+        .main {
+            padding: 48px 44px;
+        }
+
+        .eyebrow {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--teal);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 18px;
+            height: 1px;
+            background: var(--teal);
+        }
+
+        h1 {
+            font-family: 'Fraunces', serif;
+            font-weight: 500;
+            font-size: 40px;
+            line-height: 1.12;
+            letter-spacing: -0.01em;
+            margin-bottom: 16px;
+        }
+
+        h1 em {
+            font-style: italic;
+            color: var(--teal);
+        }
+
+        p {
+            color: var(--slate);
+            font-size: 15.5px;
+            line-height: 1.7;
+            max-width: 42ch;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 26px;
+            background: var(--teal);
+            color: #fdfcf9;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            transition: background 0.25s ease, transform 0.25s ease;
+        }
+
+        .btn:hover {
+            background: var(--teal-dark);
+            transform: translateX(2px);
+        }
+
+        .btn svg {
+            transition: transform 0.25s ease;
+        }
+
+        .btn:hover svg {
+            transform: translateX(3px);
+        }
+
+        .tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+        }
+
+        .tag {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11.5px;
+            color: var(--slate);
+            border: 1px solid var(--dash);
+            padding: 6px 11px;
+            border-radius: 999px;
+        }
+
+        /* stub with route + animated path */
+        .stub {
+            position: relative;
+            background: var(--wash);
+            border-left: 1px dashed var(--dash);
+            padding: 36px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .route {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .code {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 500;
+            font-size: 22px;
+            letter-spacing: 0.03em;
+            color: var(--ink);
+        }
+
+        .path {
+            position: relative;
+            width: 2px;
+            height: 90px;
+            margin: 10px 0;
+        }
+
+        .path .line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 0;
+            border-left: 2px dashed var(--dash);
+            transform: translateX(-50%);
+        }
+
+        .plane {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translate(-50%, 0) rotate(180deg);
+            color: var(--teal);
+            animation: fly 3.2s ease-in-out infinite;
+        }
+
+        @keyframes fly {
+            0% { top: 0%; opacity: 0; }
+            8% { opacity: 1; }
+            92% { opacity: 1; }
+            100% { top: 92%; opacity: 0; }
+        }
+
+        .city {
+            font-size: 10.5px;
+            color: var(--slate);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 640px) {
+            .ticket {
+                grid-template-columns: 1fr;
+            }
+
+            .ticket::before,
+            .ticket::after {
+                display: none;
+            }
+
+            .stub {
+                border-left: none;
+                border-top: 1px dashed var(--dash);
+                flex-direction: row;
+                gap: 24px;
+                padding: 26px 20px;
+            }
+
+            .path {
+                width: 90px;
+                height: 2px;
+            }
+
+            .path .line {
+                left: 0;
+                right: 0;
+                top: 50%;
+                bottom: auto;
+                border-left: none;
+                border-top: 2px dashed var(--dash);
+                transform: translateY(-50%);
+            }
+
+            .plane {
+                top: 50%;
+                left: 0;
+                transform: translate(0, -50%) rotate(90deg);
+                animation: fly-h 3.2s ease-in-out infinite;
+            }
+
+            @keyframes fly-h {
+                0% { left: 0%; opacity: 0; }
+                8% { opacity: 1; }
+                92% { opacity: 1; }
+                100% { left: 92%; opacity: 0; }
+            }
+
+            h1 { font-size: 32px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="ticket">
+        <div class="main">
+            <div class="eyebrow">Boarding &middot; ML Fare Estimate</div>
+
+            <h1>Know the fare<br><em>before</em> you book.</h1>
+
+            <p>
+                A machine learning model estimates airline ticket prices from your
+                route, travel date, and flight timing — trained on real historical fares.
+            </p>
+
+            <a href="/predictdata" class="btn">
+                Start prediction
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+
+            <div class="tags">
+                <span class="tag">Scikit-Learn</span>
+                <span class="tag">Flask</span>
+                <span class="tag">Portfolio Project</span>
+            </div>
+        </div>
+
+        <div class="stub">
+            <div class="route">
+                <span class="code">DEP</span>
+                <span class="city">Origin</span>
+            </div>
+
+            <div class="path">
+                <div class="line"></div>
+                <svg class="plane" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2.5 1.8V22l3.5-1 3.5 1v-1.2L13 19v-5.5l8 2.5z"/>
+                </svg>
+            </div>
+
+            <div class="route">
+                <span class="code">ARR</span>
+                <span class="city">Destination</span>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

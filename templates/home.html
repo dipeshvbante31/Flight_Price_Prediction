@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flight Price Prediction</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --paper: #f6f4ef;
+            --paper-raised: #fffefb;
+            --ink: #1e2124;
+            --slate: #63697a;
+            --teal: #1f5c56;
+            --teal-dark: #16423e;
+            --dash: #c9c2b4;
+            --wash: #edeae2;
+            --field: #fbfaf7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--paper);
+            background-image: radial-gradient(circle at 1px 1px, rgba(30, 33, 36, 0.05) 1px, transparent 0);
+            background-size: 22px 22px;
+            padding: 40px 20px;
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+        }
+
+        .ticket {
+            position: relative;
+            max-width: 860px;
+            margin: 0 auto;
+            background: var(--paper-raised);
+            border-radius: 22px;
+            box-shadow: 0 24px 60px rgba(30, 33, 36, 0.08), 0 2px 0 rgba(30, 33, 36, 0.03);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(14px);
+            animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes rise {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* route header, boarding-pass style */
+        .route-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            padding: 30px 40px 26px;
+            border-bottom: 1px dashed var(--dash);
+        }
+
+        .stop {
+            text-align: center;
+        }
+
+        .stop .code {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 26px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        .stop .label {
+            font-size: 10.5px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--slate);
+            margin-top: 3px;
+        }
+
+        .flight-path {
+            position: relative;
+            width: 130px;
+            height: 2px;
+        }
+
+        .flight-path .line {
+            position: absolute;
+            inset: 0;
+            border-top: 2px dashed var(--dash);
+            top: 50%;
+        }
+
+        .flight-path svg {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translate(0, -50%) rotate(90deg);
+            color: var(--teal);
+            animation: fly 3.4s ease-in-out infinite;
+        }
+
+        @keyframes fly {
+            0% { left: 0%; opacity: 0; }
+            8% { opacity: 1; }
+            92% { opacity: 1; }
+            100% { left: 92%; opacity: 0; }
+        }
+
+        .body-pad {
+            padding: 40px 44px 44px;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-family: 'Fraunces', serif;
+            font-weight: 500;
+            font-size: 27px;
+            letter-spacing: -0.01em;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: var(--slate);
+            font-size: 14.5px;
+        }
+
+        .section-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--teal);
+            margin: 26px 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-label:first-of-type { margin-top: 0; }
+
+        .section-label::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--dash);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            opacity: 0;
+            animation: field-in 0.5s ease forwards;
+        }
+
+        /* staggered field entrance */
+        .field:nth-child(1) { animation-delay: 0.05s; }
+        .field:nth-child(2) { animation-delay: 0.09s; }
+        .field:nth-child(3) { animation-delay: 0.13s; }
+        .field:nth-child(4) { animation-delay: 0.17s; }
+        .field:nth-child(5) { animation-delay: 0.21s; }
+        .field:nth-child(6) { animation-delay: 0.25s; }
+
+        @keyframes field-in {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid var(--dash);
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-family: 'Inter', sans-serif;
+            background: var(--field);
+            color: var(--ink);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(31, 92, 86, 0.12);
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 34px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: var(--teal);
+            color: #fdfcf9;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            transition: background 0.25s ease, transform 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            background: var(--teal-dark);
+        }
+
+        .submit-btn:active {
+            transform: scale(0.99);
+        }
+
+        .submit-btn svg {
+            transition: transform 0.25s ease;
+        }
+
+        .submit-btn:hover svg {
+            transform: translateX(3px);
+        }
+
+        /* result */
+        .result {
+            margin-top: 30px;
+            border-top: 1px dashed var(--dash);
+            padding-top: 28px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px) scale(0.98);
+            animation: stamp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes stamp {
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .result .tag-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--slate);
+            margin-bottom: 10px;
+        }
+
+        .result .price {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            font-size: 46px;
+            color: var(--teal-dark);
+            letter-spacing: -0.01em;
+        }
+
+        .result .note {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--slate);
+        }
+
+        @media (max-width: 720px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 480px) {
+            .grid { grid-template-columns: 1fr; }
+            .route-header { padding: 24px 20px; gap: 14px; }
+            .flight-path { width: 80px; }
+            .body-pad { padding: 30px 22px 34px; }
+            .heading h1 { font-size: 23px; }
+            .result .price { font-size: 36px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="ticket">
+
+        <div class="route-header">
+            <div class="stop">
+                <div class="code">DEP</div>
+                <div class="label">Origin</div>
+            </div>
+            <div class="flight-path">
+                <div class="line"></div>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2.5 1.8V22l3.5-1 3.5 1v-1.2L13 19v-5.5l8 2.5z"/>
+                </svg>
+            </div>
+            <div class="stop">
+                <div class="code">ARR</div>
+                <div class="label">Destination</div>
+            </div>
+        </div>
+
+        <div class="body-pad">
+
+            <div class="heading">
+                <h1>Flight Price Prediction</h1>
+                <p>Enter your journey details to estimate the ticket fare.</p>
+            </div>
+
+            <form action="{{ url_for('predict_datapoint') }}" method="POST">
+
+                <div class="section-label">Route</div>
+                <div class="grid">
+                    <div class="field">
+                        <label>Airline</label>
+                        <select name="Airline" required>
+                            <option value="IndiGo">IndiGo</option>
+                            <option value="Air India">Air India</option>
+                            <option value="Jet Airways">Jet Airways</option>
+                            <option value="SpiceJet">SpiceJet</option>
+                            <option value="Vistara">Vistara</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Source</label>
+                        <select name="Source" required>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Bangalore">Bangalore</option>
+                            <option value="Kolkata">Kolkata</option>
+                            <option value="Chennai">Chennai</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Destination</label>
+                        <select name="Destination" required>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="Bangalore">Bangalore</option>
+                            <option value="Kolkata">Kolkata</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Total Stops</label>
+                        <input type="number" name="Total_Stops" min="0" max="4" required />
+                    </div>
+
+                    <div class="field">
+                        <label>Duration (hrs)</label>
+                        <input type="number" name="Duration_hours" min="0" required />
+                    </div>
+
+                    <div class="field">
+                        <label>Duration (min)</label>
+                        <input type="number" name="Duration_min" min="0" max="59" required />
+                    </div>
+                </div>
+
+                <div class="section-label">Journey Date</div>
+                <div class="grid">
+                    <div class="field">
+                        <label>Date</label>
+                        <input type="number" name="Date" min="1" max="31" required />
+                    </div>
+
+                    <div class="field">
+                        <label>Month</label>
+                        <input type="number" name="Month" min="1" max="12" required />
+                    </div>
+
+                    <div class="field">
+                        <label>Year</label>
+                        <input type="number" name="Year" value="2026" required />
+                    </div>
+                </div>
+
+                <div class="section-label">Departure &amp; Arrival</div>
+                <div class="grid">
+                    <div class="field">
+                        <label>Departure Hour</label>
+                        <input type="number" name="Dep_hours" min="0" max="23" required />
+                    </div>
+
+                    <div class="field">
+                        <label>Departure Minute</label>
+                        <input type="number" name="Dep_min" min="0" max="59" required />
+                    </div>
+
+                    <div class="field"></div>
+
+                    <div class="field">
+                        <label>Arrival Hour</label>
+                        <input type="number" name="Arrival_hours" min="0" max="23" required />
+                    </div>
+
+                    <div class="field">
+                        <label>Arrival Minute</label>
+                        <input type="number" name="Arrival_min" min="0" max="59" required />
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Predict flight price
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                        <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+
+            </form>
+
+            {% if results %}
+            <div class="result">
+                <div class="tag-label">Estimated Fare</div>
+                <div class="price">₹ {{ "%.2f"|format(results) }}</div>
+                <div class="note">Based on the route and journey details you selected</div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</body>
+</html>
